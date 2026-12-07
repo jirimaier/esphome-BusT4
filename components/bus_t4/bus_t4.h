@@ -8,6 +8,19 @@
 
 namespace esphome::bus_t4 {
 
+// ESPHome 2026.10 removed the heap-allocating std::string format_hex_pretty().
+// Format into a stack buffer instead; the temporary lives until the end of the
+// log statement, so HexDump(...).c_str() is safe to pass to ESP_LOGx.
+struct HexDump {
+  char buf[format_hex_pretty_size(80)];
+  HexDump(const uint8_t *data, size_t len) {
+    buf[0] = '\0';
+    if (len > 80) len = 80;
+    format_hex_pretty_to(buf, sizeof(buf), data, len, '.');
+  }
+  const char *c_str() const { return buf; }
+};
+
 class BusT4Device {
  public:
   BusT4Device() = default;

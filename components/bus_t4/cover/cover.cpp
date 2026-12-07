@@ -1,6 +1,7 @@
 #include "cover.h"
 #include "esphome/core/log.h"
 #include "esphome/core/helpers.h"
+#include <cinttypes>
 #include <cmath>
 #include <string>
 #include <algorithm>
@@ -469,7 +470,7 @@ void BusT4Cover::parse_dmp_packet(const T4Packet &packet) {
 
   if (payload_len > 0 && packet.size >= DATA_OFFSET + payload_len) {
     ESP_LOGV(TAG, "DMP payload (%d): %s", payload_len,
-             format_hex_pretty(packet.data + DATA_OFFSET, payload_len).c_str());
+             HexDump(packet.data + DATA_OFFSET, payload_len).c_str());
   }
 
   // Check for errors
@@ -810,7 +811,7 @@ void BusT4Cover::parse_oxi_packet(const T4Packet &packet) {
     uint8_t remote_mode = payload[7] + 1;
     uint8_t press_count = payload[6];
 
-    ESP_LOGI(TAG, "Remote: serial=%08X, cmd=%d, btn=%d, mode=%d, presses=%d",
+    ESP_LOGI(TAG, "Remote: serial=%08" PRIX32 ", cmd=%d, btn=%d, mode=%d, presses=%d",
              remote_serial, remote_command, remote_button, remote_mode, press_count);
   }
 
@@ -820,7 +821,7 @@ void BusT4Cover::parse_oxi_packet(const T4Packet &packet) {
     uint8_t button = payload[0] >> 4;  // High nibble
     uint32_t remote_serial = (payload[0] & 0x0F) | (payload[1] << 4) | (payload[2] << 12) | (payload[3] << 20);
 
-    ESP_LOGI(TAG, "Button press: btn=%d, remote=%05X", button, remote_serial);
+    ESP_LOGI(TAG, "Button press: btn=%d, remote=%05" PRIX32 "", button, remote_serial);
   }
 }
 
@@ -1187,7 +1188,7 @@ void BusT4Cover::send_raw_cmd(const std::string &data) {
 
   if (bytes.empty()) return;
 
-  ESP_LOGI(TAG, "Sending raw command: %s", format_hex_pretty(bytes).c_str());
+  ESP_LOGI(TAG, "Sending raw command: %s", HexDump(bytes.data(), bytes.size()).c_str());
   parent_->write_raw(bytes.data(), bytes.size());
 }
 
